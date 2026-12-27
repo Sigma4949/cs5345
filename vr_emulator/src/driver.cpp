@@ -52,13 +52,18 @@ vr::HmdQuaternion_t QuatFromYPR(float yaw, float pitch, float roll)
 
 void RotateVectorByQuat(const vr::HmdQuaternion_t& q, const float v[3], float out[3])
 {
-    // out = q * v * q^-1  (v treated as pure quaternion)
+    // Rodrigues-style rotation: v' = v + 2w(u x v) + 2 u x (u x v), u = (x,y,z).
+    // t = 2 * (u x v)
     const float tx = 2.0f * (q.y * v[2] - q.z * v[1]);
     const float ty = 2.0f * (q.z * v[0] - q.x * v[2]);
     const float tz = 2.0f * (q.x * v[1] - q.y * v[0]);
-    out[0] = v[0] + q.w * tx + (q.y * v[2] - q.z * v[1]);
-    out[1] = v[1] + q.w * ty + (q.z * v[0] - q.x * v[2]);
-    out[2] = v[2] + q.w * tz + (q.x * v[1] - q.y * v[0]);
+    // u x t
+    const float cx = q.y * tz - q.z * ty;
+    const float cy = q.z * tx - q.x * tz;
+    const float cz = q.x * ty - q.y * tx;
+    out[0] = v[0] + q.w * tx + cx;
+    out[1] = v[1] + q.w * ty + cy;
+    out[2] = v[2] + q.w * tz + cz;
 }
 
 // --------------------------------------------------------------------------
