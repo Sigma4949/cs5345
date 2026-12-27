@@ -9,7 +9,8 @@ npm run dev      # http://localhost:5173
 ```
 
 ## Windows .exe
-Готовый `StrikeArena2.exe` — в [Releases](https://github.com/Sigma4949/cs5345/releases) и в папке `release/`.
+Готовый `StrikeArena2.exe` (WebGL-версия) — в папке `release/` этого репозитория.
+Настоящая Unity-версия — в папке `UnityProject/`: открой её в Unity 2022.3 LTS и выбери меню **Strike Arena → 2. Собрать Windows .exe** (подробно — в `UnityProject/README_UNITY.md`).
 Он самодостаточен: при запуске распаковывает игру во временную папку и открывает её в браузере (WebGL).
 Пересобрать .exe: нужна `ziglang` (`pip install ziglang`), затем `npm run build` + скрипт из истории/CI.
 
