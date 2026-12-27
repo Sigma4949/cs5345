@@ -1,0 +1,2 @@
+# Launcher uses only the Python standard library (tkinter, subprocess, ...).
+# No third-party packages required on Windows.
