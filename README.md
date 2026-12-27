@@ -7,6 +7,17 @@
 > чтения/нормализации входного файла. Прикладная задача подставляется в слой
 > `core` — см. допущение A-1 в [docs/TZ.md](docs/TZ.md).
 
+## Запуск в один клик
+
+1. Скачайте архив: https://github.com/Sigma4949/cs5345/archive/refs/heads/arena/1c2da56f-cs5345.zip
+2. Распакуйте.
+3. **Windows** — двойной щелчок по `START.bat`. **macOS/Linux** — `bash start.sh`.
+   Витрина в браузере: `START-WEB.bat` или `bash start.sh web`.
+   Совсем без Python: двойной щелчок по `docs/index.html`.
+
+Подробная пошаговая инструкция (включая «Python не установлен») —
+[КАК-ЗАПУСТИТЬ.md](КАК-ЗАПУСТИТЬ.md).
+
 ## Быстрые ссылки
 
 | Что | Где |
@@ -15,6 +26,8 @@
 | ТЗ | `docs/TZ.md` |
 | Витрина в браузере (статическая) | `docs/index.html` — открыть файл локально или через raw.githack |
 | Витрина с живым Python-бэкендом | `python3 scripts/webdemo.py` → http://localhost:8000 |
+| Как запустить (по шагам) | `КАК-ЗАПУСТИТЬ.md` |
+| Лаунчеры | `START.bat`, `START-WEB.bat` (Windows), `start.sh` (macOS/Linux) |
 
 Статическая витрина повторяет поведение `core.run_text` на JavaScript и не требует
 Python; живая вызывает настоящий код из `src/cs5345`.
