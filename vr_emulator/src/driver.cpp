@@ -13,7 +13,9 @@
 // Build target: Windows DLL named driver_roblox_vr_emu.dll (see CMakeLists.txt).
 // ---------------------------------------------------------------------------
 
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
@@ -162,7 +164,6 @@ public:
         vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_ResourceRoot_String, "roblox-vr-emu");
         vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_RegisteredDeviceType_String, "roblox-vr-emu_hmd");
         vr::VRProperties()->SetInt32Property(m_ulPropertyContainer, vr::Prop_ExpectedControllerCount_Int32, 2);
-        vr::VRProperties()->SetInt32Property(m_ulPropertyContainer, vr::Prop_ExpectedTrackerCount_Int32, 0);
         vr::VRProperties()->SetStringProperty(m_ulPropertyContainer, vr::Prop_InputProfilePath_String,
                                               "{roblox-vr-emu}/input/vr_emulator_profile.json");
         return vr::VRInitError_None;
