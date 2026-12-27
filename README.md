@@ -34,14 +34,37 @@ Python; живая вызывает настоящий код из `src/cs5345`.
 - Python 3.11+ (проверяется в CI на 3.11, 3.12, 3.13)
 - Linux, macOS или Windows
 
-## Установка
+## Скачать
+
+| Что | Ссылка |
+| --- | --- |
+| Релиз v0.1.0 (страница) | https://github.com/Sigma4949/cs5345/releases/tag/v0.1.0 |
+| Архив ZIP (тег v0.1.0) | https://github.com/Sigma4949/cs5345/archive/refs/tags/v0.1.0.zip |
+| Архив TAR.GZ (тег v0.1.0) | https://github.com/Sigma4949/cs5345/archive/refs/tags/v0.1.0.tar.gz |
+| Ветка разработки (ZIP) | https://github.com/Sigma4949/cs5345/archive/refs/heads/arena/1c2da56f-cs5345.zip |
+
+Или через git:
 
 ```bash
 git clone https://github.com/Sigma4949/cs5345.git
 cd cs5345
+git checkout arena/1c2da56f-cs5345
+```
+
+## Установка
+
+```bash
+cd cs5345                          # папка из архива или клона
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
+cs5345 version                     # проверка: видно версию и Python
+```
+
+Без установки (из корня проекта):
+
+```bash
+PYTHONPATH=src python3 -m cs5345 run --input examples/input.txt
 ```
 
 ## Быстрый старт
