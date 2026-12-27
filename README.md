@@ -3,7 +3,7 @@
 Учебный проект на Python: консольная утилита `cs5345` с выделенной библиотечной
 частью, тестами, статическим анализом и CI.
 
-> **Статус:** v0.1.0. Готов каркас (этап M0 по ТЗ) и минимальная прикладная логика
+> **Статус:** v0.2.0. Готов каркас (этап M0 по ТЗ) и минимальная прикладная логика
 > чтения/нормализации входного файла. Прикладная задача подставляется в слой
 > `core` — см. допущение A-1 в [docs/TZ.md](docs/TZ.md).
 
@@ -51,9 +51,10 @@ Python; живая вызывает настоящий код из `src/cs5345`.
 
 | Что | Ссылка |
 | --- | --- |
-| Релиз v0.1.0 (страница) | https://github.com/Sigma4949/cs5345/releases/tag/v0.1.0 |
-| Архив ZIP (тег v0.1.0) | https://github.com/Sigma4949/cs5345/archive/refs/tags/v0.1.0.zip |
-| Архив TAR.GZ (тег v0.1.0) | https://github.com/Sigma4949/cs5345/archive/refs/tags/v0.1.0.tar.gz |
+| Последний релиз | https://github.com/Sigma4949/cs5345/releases/latest |
+| Релиз v0.2.0 (страница) | https://github.com/Sigma4949/cs5345/releases/tag/v0.2.0 |
+| Архив ZIP (тег v0.2.0) | https://github.com/Sigma4949/cs5345/archive/refs/tags/v0.2.0.zip |
+| Архив TAR.GZ (тег v0.2.0) | https://github.com/Sigma4949/cs5345/archive/refs/tags/v0.2.0.tar.gz |
 | Ветка разработки (ZIP) | https://github.com/Sigma4949/cs5345/archive/refs/heads/arena/1c2da56f-cs5345.zip |
 
 Или через git:
