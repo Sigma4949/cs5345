@@ -1,0 +1,39 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STRIKE ARENA 2 — Tactical FPS</title>
+<style>
+*{margin:0;box-sizing:border-box}body{overflow:hidden;background:#0b0e12;font-family:Arial,Helvetica,sans-serif;color:#fff;user-select:none}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;color:#d8ffe9;text-shadow:0 0 6px #000}
+#cross:before,#cross:after{content:"";position:absolute;background:#eafff2;box-shadow:0 0 4px #000}
+#bottom{position:absolute;bottom:22px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:flex-end}
+.panel{background:rgba(8,12,16,.62);border:1px solid rgba(255,255,255,.18);padding:10px 14px;border-radius:6px;backdrop-filter:blur(3px)}
+.big{font-size:32px;font-weight:800}.small{font-size:12px;letter-spacing:.12em;color:#b9c7d4}
+#top{position:absolute;top:16px;left:50%;transform:translateX(-50%);text-align:center}
+#score{font-size:26px;font-weight:800}#timer{font-size:18px;color:#ffd76a}
+#feed{position:absolute;top:18px;right:18px;text-align:right;font-size:13px;line-height:1.7;text-shadow:0 1px 3px #000}
+#hit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);font-size:30px;color:#ff4545;opacity:0}
+#menu{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#43566a 0,#17202b 55%,#07090c 100%);display:flex;align-items:center;justify-content:center;z-index:5}
+.card{max-width:760px;text-align:center;padding:42px;background:rgba(5,10,15,.72);border:1px solid #ffffff2b;border-radius:14px;box-shadow:0 30px 80px #000}
+h1{font-size:58px;letter-spacing:.04em}h1 span{color:#f2a81d}.sub{color:#c7d4e2;margin:14px 0 24px;line-height:1.6}
+button{pointer-events:auto;background:#f2a81d;color:#151515;border:0;padding:15px 34px;font-weight:900;font-size:18px;border-radius:6px;cursor:pointer}
+button:hover{background:#ffc44d}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0;text-align:left;font-size:13px;color:#dbe7f2}
+.keys b{color:#fff;background:#ffffff1c;padding:3px 7px;border-radius:4px}
+#msg{position:absolute;top:24%;left:50%;transform:translateX(-50%);font-size:34px;font-weight:900;text-shadow:0 3px 12px #000}
+#dmg{position:fixed;inset:0;background:radial-gradient(transparent 55%,rgba(255,0,0,.45));opacity:0;pointer-events:none}
+</style></head><body>
+<div id="menu"><div class="card">
+<h1>STRIKE <span>ARENA 2</span></h1>
+<p class="sub">Тактический FPS в духе CS2: карта в стиле Dust, раунды, боты-противники, отдача, хитмаркеры, экономика и реалистичное освещение с тенями.<br>Это фанатский проект, не аффилирован с Valve.</p>
+<button id="play">▶ ИГРАТЬ</button>
+<div class="keys"><div><b>WASD</b> движение</div><div><b>Shift</b> бег</div><div><b>Ctrl / C</b> присед</div><div><b>Space</b> прыжок</div><div><b>ЛКМ</b> огонь</div><div><b>R</b> перезарядка</div><div><b>1 / 2</b> винтовка / пистолет</div><div><b>B</b> магазин ($)</div><div><b>Esc</b> пауза</div></div>
+<p class="small">Нажми ИГРАТЬ и кликни по экрану — мышь захватится</p>
+</div></div>
+<div id="hud">
+<div id="top" class="panel"><div id="score">CT 0 : 0 T</div><div id="timer">1:55</div><div class="small">A-SITE • DUST ARENA</div></div>
+<div id="feed"></div><div id="cross">·</div><div id="hit">✕</div><div id="msg"></div>
+<div id="bottom">
+<div class="panel"><div class="small">ЗДОРОВЬЕ / БРОНЯ</div><div class="big"><span id="hp">100</span> <span style="color:#8fd3ff;font-size:20px">🛡 <span id="ar">100</span></span></div><div class="small" id="money">$800</div></div>
+<div class="panel" style="text-align:right"><div class="small" id="weapon">AK-47 • AUTO</div><div class="big"><span id="ammo">30</span><span style="color:#aebdc9;font-size:20px"> / <span id="reserve">90</span></span></div><div class="small">ЛКМ — ОГОНЬ • R — ПЕРЕЗАРЯДКА</div></div>
+</div></div><div id="dmg"></div>
+<script type="module" src="/src/main.js"></script></body></html>
