@@ -24,7 +24,8 @@
 | --- | --- |
 | Код программы | `src/cs5345/` (ветка `arena/1c2da56f-cs5345`) |
 | ТЗ | `docs/TZ.md` |
-| Витрина в браузере (статическая) | `docs/index.html` — открыть файл локально или через raw.githack |
+| Открыть витрину в браузере | https://cdn.jsdelivr.net/gh/Sigma4949/cs5345@v0.2.0/docs/index.html |
+| Витрина (файл) | `docs/index.html` — открывается локально двойным щелчком |
 | Витрина с живым Python-бэкендом | `python3 scripts/webdemo.py` → http://localhost:8000 |
 | Как запустить (по шагам) | `КАК-ЗАПУСТИТЬ.md` |
 | Лаунчеры | `START.bat`, `START-WEB.bat` (Windows), `start.sh` (macOS/Linux) |
