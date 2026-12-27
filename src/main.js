@@ -14,6 +14,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
+renderer.xr.enabled = true; // VR (WebXR / SteamVR)
 
 const sun = new THREE.DirectionalLight(0xffe3b3, 3.2);
 sun.position.set(55, 80, 25); sun.castShadow = true;
@@ -94,7 +95,8 @@ const keys={}; let yaw=0, pitch=0, velY=0, onGround=true, lastShot=0, reloading=
 const player={pos:new THREE.Vector3(48,1.7,48), r:.55};
 
 // viewmodel gun
-const gun=new THREE.Group(); camera.add(gun); scene.add(camera);
+const gun=new THREE.Group(); camera.add(gun);
+const rig=new THREE.Group(); rig.add(camera); scene.add(rig); // VR-rig: гарнитура двигает камеру, rig - игрока
 {
  const body=free(0,0,0,0,0,0,MAT.dark); body.parent?.remove(body);
  const mk=(x,y,z,sx,sy,sz,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat); m.position.set(x,y,z); gun.add(m); return m;};
@@ -162,6 +164,9 @@ function updateHUD(){
  document.getElementById('weapon').textContent=WEAPONS[cur].name+(WEAPONS[cur].auto?' • AUTO':' • SEMI');
  document.getElementById('score').textContent=`CT ${state.scoreCT} : ${state.scoreT} T`;
 }
+// --- VR: курок контроллера = огонь, стик = движение ---
+const vrControllers=[renderer.xr.getController(0), renderer.xr.getController(1)];
+vrControllers.forEach(c=>{ c.addEventListener('selectstart',()=>{ if(renderer.xr.isPresenting) shoot(); }); rig.add(c); });
 function shoot(){
  const now=performance.now(), w=WEAPONS[cur]; if(reloading||!state.alive) return;
  if(now-lastShot<w.rate) return; if(state.ammo[cur]<=0){ reload(); return; }
@@ -193,6 +198,16 @@ let mouseDown=false;
 addEventListener('mousedown',e=>{ if(document.pointerLockElement&&e.button===0){ mouseDown=true; shoot(); }});
 addEventListener('mouseup',()=>mouseDown=false);
 document.getElementById('play').onclick=()=>{ audio(); document.getElementById('menu').style.display='none'; renderer.domElement.requestPointerLock(); msg('РАУНД '+state.round+' — ЗАЧИСТИ КАРТУ!',2600); };
+document.getElementById('vr').onclick=async()=>{
+ try{
+  if(!navigator.xr){ alert('Этот браузер не умеет WebXR. Открой игру в Chrome/Edge на ПК с запущенным SteamVR.'); return; }
+  const ok=await navigator.xr.isSessionSupported('immersive-vr');
+  if(!ok){ alert('VR-гарнитура не найдена. Подключи SteamVR-гарнитуру, запусти SteamVR и попробуй ещё раз. На обычном экране играй кнопкой ИГРАТЬ.'); return; }
+  const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
+  await renderer.xr.setSession(session);
+  document.getElementById('menu').style.display='none'; audio(); msg('VR-РЕЖИМ! Курок контроллера - огонь',3000);
+ }catch(e){ alert('VR не запустился: '+e.message); }
+};
 renderer.domElement.addEventListener('click',()=>{ if(!document.pointerLockElement) renderer.domElement.requestPointerLock(); });
 addEventListener('mousemove',e=>{ if(document.pointerLockElement){ yaw-=e.movementX*.0021; pitch-=e.movementY*.0021; pitch=THREE.MathUtils.clamp(pitch,-1.45,1.45); }});
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
@@ -200,19 +215,22 @@ addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.upd
 // main loop
 const clock=new THREE.Clock(); let timerAcc=0;
 function animate(){
- requestAnimationFrame(animate); const dt=Math.min(clock.getDelta(),.05);
- if(document.pointerLockElement&&state.alive){
+ const dt=Math.min(clock.getDelta(),.05);
+ if((document.pointerLockElement||renderer.xr.isPresenting)&&state.alive){
    const speed=(keys.ShiftLeft?8.2:keys.ControlLeft||keys.KeyC?3:5.2);
    const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)), r=new THREE.Vector3(-f.z,0,f.x), mv=new THREE.Vector3();
    if(keys.KeyW)mv.add(f); if(keys.KeyS)mv.sub(f); if(keys.KeyD)mv.add(r); if(keys.KeyA)mv.sub(r);
    if(mv.lengthSq()){ mv.normalize().multiplyScalar(speed*dt); player.pos.add(mv); }
    if(keys.Space&&onGround){ velY=7.5; onGround=false; }
    if(WEAPONS[cur].auto&&mouseDown) shoot();
+   // стик левого контроллера в VR
+   if(renderer.xr.isPresenting){ const sess=renderer.xr.getSession(); if(sess) for(const src of sess.inputSources){ if(src.handedness==='left'&&src.gamepad){ const ax=src.gamepad.axes; if(Math.abs(ax[2])>.15||Math.abs(ax[3])>.15){ const hd=new THREE.Vector3(); camera.getWorldDirection(hd); hd.y=0; hd.normalize(); const f=hd, r=new THREE.Vector3(-f.z,0,f.x); player.pos.add(f.multiplyScalar(-ax[3]*5*dt)).add(r.multiplyScalar(ax[2]*5*dt)); } } } }
  }
  velY-=22*dt; player.pos.y+=velY*dt; const eye=(keys.ControlLeft||keys.KeyC)?1.25:1.7;
  if(player.pos.y<=eye){ player.pos.y=eye; velY=0; onGround=true; }
  collide(player.pos);
- camera.position.copy(player.pos); camera.position.y=player.pos.y; camera.rotation.set(pitch,yaw,0,'YXZ');
+ if(renderer.xr.isPresenting){ rig.position.set(player.pos.x,0,player.pos.z); camera.position.set(0,0,0); }
+ else { rig.position.set(0,0,0); camera.position.copy(player.pos); camera.position.y=player.pos.y; camera.rotation.set(pitch,yaw,0,'YXZ'); }
  gun.rotation.x=THREE.MathUtils.lerp(gun.rotation.x, (keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD)?Math.sin(performance.now()*.012)*.012:0, .2);
 
  // bots AI: patrol -> chase -> shoot
@@ -230,4 +248,4 @@ function animate(){
    if(state.time===0){ state.scoreT++; endRound('ВРЕМЯ ВЫШЛО'); state.time=115; } }
  renderer.render(scene,camera);
 }
-updateHUD(); animate();
+updateHUD(); renderer.setAnimationLoop(animate);
