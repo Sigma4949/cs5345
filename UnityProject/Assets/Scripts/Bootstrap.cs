@@ -62,12 +62,18 @@ public class Bootstrap : MonoBehaviour
         var cam = camGo.AddComponent<Camera>(); cam.fieldOfView = 78; cam.tag = "MainCamera";
         camGo.AddComponent<AudioListener>();
         var pc = player.AddComponent<PlayerController>(); pc.cam = camGo.transform;
-        // viewmodel-оружие
-        var gun = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        gun.name = "ViewmodelAK"; Destroy(gun.GetComponent<Collider>());
-        gun.transform.SetParent(camGo.transform); gun.transform.localPosition = new Vector3(0.28f, -0.24f, 0.55f);
-        gun.transform.localScale = new Vector3(0.13f, 0.16f, 0.62f);
-        gun.GetComponent<Renderer>().material = dark;
+        // viewmodel-оружие: AK-47 / USP-S / AWP из примитивов
+        pc.weaponModels = new[] {
+            WeaponViewmodel.Build(0, camGo.transform),
+            WeaponViewmodel.Build(1, camGo.transform),
+            WeaponViewmodel.Build(2, camGo.transform),
+        };
+        pc.weaponModels[1].SetActive(false); pc.weaponModels[2].SetActive(false);
+        // маркер A-плента для C4
+        var zone = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        zone.name = "PlantZoneA"; Destroy(zone.GetComponent<Collider>());
+        zone.transform.position = new Vector3(-36, 0.06f, -36); zone.transform.localScale = new Vector3(10, 0.1f, 10);
+        zone.GetComponent<Renderer>().material = Mat(new Color(0.9f, 0.65f, 0.1f), 0.7f);
 
         // --- боты ---
         var spawns = new[] { new Vector3(-40, 1, -40), new Vector3(-20, 1, -45), new Vector3(40, 1, -40), new Vector3(20, 1, 45), new Vector3(-45, 1, 20) };

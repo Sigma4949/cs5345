@@ -15,6 +15,7 @@ public class PlayerController : MonoBehaviour
         new W{name="AWP",   dmg=110,head=2,   rate=1.45f, mag=5,  auto=false},
     };
     int cur; int[] ammo = {30,12,5}, reserve = {90,48,20}; float lastShot; bool reloading;
+    public GameObject[] weaponModels; float plantHold;
 
     void Start()
     {
@@ -37,11 +38,18 @@ public class PlayerController : MonoBehaviour
         if (cc.isGrounded) { velY = -1; if (Input.GetKeyDown(KeyCode.Space)) velY = 7.5f; } else velY -= 22 * Time.deltaTime;
         move.y = velY; cc.Move(move * Time.deltaTime);
 
-        if (Input.GetKeyDown(KeyCode.Alpha1)) { cur = 0; UpdateHUD(); }
-        if (Input.GetKeyDown(KeyCode.Alpha2)) { cur = 1; UpdateHUD(); }
+        if (Input.GetKeyDown(KeyCode.Alpha1)) { cur = 0; SwitchViewmodel(); UpdateHUD(); }
+        if (Input.GetKeyDown(KeyCode.Alpha2)) { cur = 1; SwitchViewmodel(); UpdateHUD(); }
         if (Input.GetKeyDown(KeyCode.R)) Reload();
-        if (Input.GetKeyDown(KeyCode.B) && gm.money >= 4750) { gm.money -= 4750; cur = 2; ammo[2] = 5; Debug.Log("Куплена AWP"); UpdateHUD(); }
+        if (Input.GetKeyDown(KeyCode.B) && gm.money >= 4750) { gm.money -= 4750; cur = 2; SwitchViewmodel(); ammo[2] = 5; Debug.Log("Куплена AWP"); UpdateHUD(); }
         if (weapons[cur].auto ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0)) Shoot();
+        // C4: держи E рядом с A-плентом 3 секунды
+        bool nearPlant = Vector3.Distance(transform.position, gm.plantZone) < 6f;
+        if (nearPlant && !gm.bombPlanted)
+        {
+            if (Input.GetKey(KeyCode.E)) { plantHold += Time.deltaTime; if (gm.hudCenter) gm.hudCenter.text = $"УСТАНОВКА БОМБЫ... {Mathf.CeilToInt(plantHold)}/3"; if (plantHold >= 3f) { gm.PlantBomb(); plantHold = 0; } }
+            else { plantHold = 0; if (gm.hudCenter && gm.bombTimer <= 0) gm.hudCenter.text = "Держи E — установить бомбу (A-плент)"; }
+        } else plantHold = 0;
     }
 
     void Shoot()
@@ -49,7 +57,7 @@ public class PlayerController : MonoBehaviour
         var w = weapons[cur];
         if (reloading || Time.time - lastShot < w.rate) return;
         if (ammo[cur] <= 0) { Reload(); return; }
-        lastShot = Time.time; ammo[cur]--; pitch -= w.rate * 8f; // отдача
+        lastShot = Time.time; ammo[cur]--; pitch -= w.rate * 8f; SoundManager.Shot(); // отдача + звук
         var ray = new Ray(cam.position, cam.forward);
         if (Physics.Raycast(ray, out var hit, 250))
         {
@@ -57,13 +65,14 @@ public class PlayerController : MonoBehaviour
             if (bot && bot.alive)
             {
                 bool head = hit.point.y > bot.transform.position.y + 0.7f;
-                bot.TakeDamage(w.dmg * (head ? w.head : 1), head);
+                SoundManager.Hit(head); bot.TakeDamage(w.dmg * (head ? w.head : 1), head);
             }
             Debug.DrawLine(ray.origin, hit.point, Color.yellow, 0.05f);
         }
         UpdateHUD();
     }
 
+    void SwitchViewmodel() { if (weaponModels == null) return; for (int i = 0; i < weaponModels.Length; i++) if (weaponModels[i]) weaponModels[i].SetActive(i == cur); }
     void Reload()
     {
         var w = weapons[cur]; if (reloading || ammo[cur] == w.mag || reserve[cur] <= 0) return;

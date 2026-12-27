@@ -14,7 +14,7 @@ public class BotAI : MonoBehaviour
     {
         if (!alive || pc == null || !pc.alive) return;
         float dist = Vector3.Distance(transform.position, player.position);
-        Vector3 dest = dist < 38 ? player.position : target;
+        Vector3 dest = (dist < 38 || (gm && gm.bombPlanted)) ? player.position : target;
         if (dist >= 38 && Vector3.Distance(transform.position, target) < 2) NewTarget();
         var dir = dest - transform.position; dir.y = 0;
         if (dir.magnitude > (dist < 38 ? 7 : 0.5f))
