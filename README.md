@@ -1,1 +1,136 @@
 # cs5345
+
+Учебный проект на Python: консольная утилита `cs5345` с выделенной библиотечной
+частью, тестами, статическим анализом и CI.
+
+> **Статус:** v0.1.0. Готов каркас (этап M0 по ТЗ) и минимальная прикладная логика
+> чтения/нормализации входного файла. Прикладная задача подставляется в слой
+> `core` — см. допущение A-1 в [docs/TZ.md](docs/TZ.md).
+
+## Что внутри
+
+| Слой | Файл | Ответственность |
+| --- | --- | --- |
+| CLI | `src/cs5345/cli.py` | аргументы, вывод, коды возврата |
+| Конфигурация | `src/cs5345/config.py` | TOML `[tool.cs5345]`, валидация, приоритеты |
+| Логика | `src/cs5345/core.py` | обработка входных данных, без print/argparse |
+| Модели | `src/cs5345/models.py` | `Options`, `Item`, `Result` |
+| Ошибки | `src/cs5345/errors.py` | типизированные исключения с кодами возврата |
+
+## Требования
+
+- Python 3.11+ (проверяется в CI на 3.11, 3.12, 3.13)
+- Linux, macOS или Windows
+
+## Установка
+
+```bash
+git clone https://github.com/Sigma4949/cs5345.git
+cd cs5345
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+```
+
+## Быстрый старт
+
+```bash
+cs5345 version
+cs5345 config
+printf 'alpha\nbeta\n' > input.txt
+cs5345 run --input input.txt
+cs5345 run --input input.txt --json
+cs5345 run --input input.txt --output result.txt
+cs5345 run --input input.txt --dry-run --json
+cs5345 run --help
+```
+
+То же самое без установки пакета:
+
+```bash
+PYTHONPATH=src python -m cs5345 run --input input.txt
+```
+
+### Демонстрация всех возможностей
+
+```bash
+bash scripts/demo.sh
+```
+
+Скрипт последовательно запускает `version`, `config`, `run` (обычный вывод, `--json`,
+`--max-items`, `--output`, `--dry-run`) и показывает коды возврата на ошибках.
+Тестовые данные — `examples/input.txt`.
+
+### Команды и флаги
+
+| Команда | Назначение |
+| --- | --- |
+| `cs5345 run --input PATH` | обработать входной файл |
+| `cs5345 config` | показать действующую конфигурацию |
+| `cs5345 version` | версия пакета и интерпретатора |
+
+Общие флаги: `-v/--verbose`, `-q/--quiet`, `--json`, `--config PATH`,
+`--version`.
+Флаги `run`: `--input`, `--output`, `--dry-run`, `--encoding`, `--max-items`,
+`--strict`.
+
+### Коды возврата
+
+| Код | Значение |
+| --- | --- |
+| 0 | успех |
+| 1 | ошибка конфигурации или внутренняя ошибка |
+| 2 | ошибка использования CLI (аргументы) |
+| 3 | ошибка входных данных (файл, кодировка, strict-режим) |
+
+`stdout` содержит только результат (или JSON при `--json`), диагностика и
+предупреждения идут в `stderr` — утилиту можно безопасно использовать в скриптах.
+
+## Конфигурация
+
+Секция `[tool.cs5345]` в `pyproject.toml` или файл, переданный через `--config`:
+
+```toml
+[tool.cs5345]
+encoding = "utf-8"
+max_items = 1000
+strict = false
+```
+
+Приоритет: флаги CLI > файл конфигурации > значения по умолчанию.
+Неизвестные ключи игнорируются с предупреждением, некорректный TOML — код `1`.
+
+## Проверки
+
+```bash
+pytest --cov=cs5345 --cov-report=term-missing   # тесты + покрытие
+ruff check .                                    # линтер
+ruff format --check .                           # форматирование
+mypy                                            # типы (strict)
+pre-commit install && pre-commit run --all-files
+```
+
+CI (`.github/workflows/ci.yml`) прогоняет те же шаги на Python 3.11–3.13 и
+smoke-тест CLI.
+
+## Документация
+
+- [docs/TZ.md](docs/TZ.md) — техническое задание: требования, архитектура,
+  интерфейсы, план работ, критерии приёмки, риски.
+- [CHANGELOG.md](CHANGELOG.md) — история изменений.
+
+## Структура
+
+```
+.
+├── docs/TZ.md
+├── src/cs5345/{cli,config,core,errors,models}.py
+├── tests/{test_cli,test_config,test_core}.py
+├── examples/input.txt
+├── scripts/demo.sh
+├── .github/workflows/ci.yml
+├── .pre-commit-config.yaml
+├── pyproject.toml
+├── CHANGELOG.md
+└── README.md
+```
