@@ -61,6 +61,16 @@ bash scripts/demo.sh
 `--max-items`, `--output`, `--dry-run`) и показывает коды возврата на ошибках.
 Тестовые данные — `examples/input.txt`.
 
+### Демо в браузере
+
+```bash
+python3 scripts/webdemo.py     # затем откройте http://localhost:8000
+```
+
+Одностраничная витрина на стандартной библиотеке (без зависимостей): вставляет текст,
+жмёт «Запустить» и показывает результат той же функции `cs5345.core.run_text`.
+Это демонстрация, а не часть поставки (см. п. 2.3 ТЗ).
+
 ### Команды и флаги
 
 | Команда | Назначение |
@@ -128,6 +138,7 @@ smoke-тест CLI.
 ├── tests/{test_cli,test_config,test_core}.py
 ├── examples/input.txt
 ├── scripts/demo.sh
+├── scripts/webdemo.py
 ├── .github/workflows/ci.yml
 ├── .pre-commit-config.yaml
 ├── pyproject.toml

@@ -81,7 +81,9 @@
 
 ### 2.3. Что не входит в объём (Out of scope)
 
-- графический интерфейс и веб-фронтенд;
+- графический интерфейс и веб-фронтенд в составе поставки (демонстрационная
+  браузерная витрина `scripts/webdemo.py` прилагается отдельно и не является
+  требованием);
 - базы данных и внешние сервисы (на этапе v0.1);
 - публикация в PyPI;
 - локализация интерфейса, кроме русского/английского в документации;
@@ -250,7 +252,8 @@ cs5345/
 ├── examples/
 │   └── input.txt
 ├── scripts/
-│   └── demo.sh
+│   ├── demo.sh
+│   └── webdemo.py
 ├── src/cs5345/
 │   ├── __init__.py
 │   ├── __main__.py
@@ -266,8 +269,8 @@ cs5345/
 ```
 
 Статус: `pyproject.toml`, `src/cs5345/*`, `tests/*`, `.gitignore`, `ci.yml`,
-`.pre-commit-config.yaml`, `CHANGELOG.md`, `README.md`, `examples/` и
-`scripts/demo.sh` созданы (M0).
+`.pre-commit-config.yaml`, `CHANGELOG.md`, `README.md`, `examples/`,
+`scripts/demo.sh` и `scripts/webdemo.py` созданы (M0).
 Открыто: `LICENSE` (нужно решение по лицензии), расширение прикладной логики (M1)
 и приёмочные тесты на реальных данных (M2).
 

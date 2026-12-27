@@ -13,6 +13,8 @@
 - `.pre-commit-config.yaml` — ruff + базовые проверки файлов.
 - `examples/input.txt` и `scripts/demo.sh` — пример данных и демонстрация всех
   команд CLI с кодами возврата.
+- `scripts/webdemo.py` — демо-витрина в браузере (stdlib, без зависимостей),
+  вызывающая `cs5345.core.run_text`; тесты в `tests/test_webdemo.py`.
 
 ## [0.1.0] — 2026-12-27
 
