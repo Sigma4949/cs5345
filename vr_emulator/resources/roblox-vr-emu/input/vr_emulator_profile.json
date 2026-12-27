@@ -1,0 +1,10 @@
+{
+  "controller_type": "roblox-vr-emu",
+  "input_profiles": [ "generic" ],
+  "inputs": [
+    { "name": "/input/trigger/click", "type": "boolean" },
+    { "name": "/input/grip/click",    "type": "boolean" }
+  ],
+  "outputs": [],
+  "bindings": []
+}
