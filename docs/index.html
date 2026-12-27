@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cs5345 — демонстрация программы</title>
+<meta name="description" content="Статическая витрина учебного проекта cs5345: та же логика, что в CLI cs5345 run.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+         background: #0f1216; color: #e6edf3; }
+  header { padding: 22px 24px 18px; border-bottom: 1px solid #222a33; }
+  h1 { margin: 0 0 6px; font-size: 21px; }
+  header p { margin: 0; color: #8b98a5; font-size: 13px; max-width: 900px; }
+  a { color: #58a6ff; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px 24px 40px;
+         max-width: 1180px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid #222a33; border-radius: 10px; padding: 14px; margin: 0; }
+  legend { padding: 0 6px; color: #8b98a5; font-size: 13px; }
+  textarea, pre { width: 100%; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  textarea { min-height: 340px; resize: vertical; background: #0b0e12; color: #e6edf3;
+             border: 1px solid #222a33; border-radius: 8px; padding: 10px; }
+  pre { margin: 0; min-height: 340px; max-height: 520px; overflow: auto; background: #0b0e12;
+        border: 1px solid #222a33; border-radius: 8px; padding: 10px; white-space: pre-wrap;
+        word-break: break-word; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+  label { color: #b9c4d0; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+  input[type=number] { width: 96px; background: #0b0e12; color: #e6edf3; border: 1px solid #222a33;
+                       border-radius: 6px; padding: 5px 8px; }
+  input[type=checkbox] { accent-color: #3fb950; }
+  button { border: 1px solid #2f81f7; background: #1f6feb; color: #fff; font-size: 14px;
+           padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+  button.ghost { background: transparent; color: #b9c4d0; border-color: #30363d; }
+  button:hover { filter: brightness(1.1); }
+  .meta { margin-top: 10px; font-size: 12px; color: #8b98a5; }
+  .ok { color: #3fb950; } .warn { color: #d29922; } .err { color: #f85149; }
+  footer { padding: 0 24px 32px; max-width: 1180px; margin: 0 auto; color: #8b98a5;
+           font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>cs5345 — демонстрация программы</h1>
+  <p>Учебный проект на Python: CLI <code>cs5345 run</code> + библиотека. Эта страница —
+     статическая витрина: она повторяет поведение <code>cs5345.core.run_text</code> на
+     JavaScript, чтобы её можно было открыть без сервера. Настоящий код —
+     <a href="https://github.com/Sigma4949/cs5345">github.com/Sigma4949/cs5345</a>,
+     требования — <a href="https://github.com/Sigma4949/cs5345/blob/arena/1c2da56f-cs5345/docs/TZ.md">техническое задание</a>.</p>
+</header>
+<main>
+  <section>
+    <fieldset>
+      <legend>Входные данные (аналог <code>--input file</code>)</legend>
+      <textarea id="input">alpha
+beta
+gamma
+
+delta</textarea>
+      <div class="row">
+        <label>max-items <input id="maxItems" type="number" value="1000" min="1"></label>
+        <label><input id="strict" type="checkbox"> strict (предупреждения → ошибка)</label>
+      </div>
+      <div class="row">
+        <button id="run">Запустить</button>
+        <button id="jsonBtn" class="ghost">JSON: вкл</button>
+        <button id="fill" class="ghost">Пример</button>
+      </div>
+      <div class="meta">Пустые строки игнорируются. Коды возврата CLI: 0 — успех,
+        2 — аргументы, 3 — входные данные.</div>
+    </fieldset>
+  </section>
+  <section>
+    <fieldset>
+      <legend>Результат</legend>
+      <pre id="out">Нажмите «Запустить».</pre>
+      <div class="meta" id="status"></div>
+    </fieldset>
+  </section>
+</main>
+<footer>Витрина не заменяет поставку: рабочий код и тесты — в репозитории,
+  демо-сервер — <code>python3 scripts/webdemo.py</code>.</footer>
+<script>
+const VERSION = "0.1.0";
+let jsonMode = true;
+
+const out = document.getElementById("out");
+const statusEl = document.getElementById("status");
+const jsonBtn = document.getElementById("jsonBtn");
+
+/* Порт cs5345.core.run_text: разбиение по строкам, trim, отбрасывание пустых,
+   усечение по max_items, strict → ошибка. */
+function runText(text, maxItems, strict) {
+  const warnings = [];
+  const records = text.split(/\r?\n/).map(s => s.trim()).filter(s => s.length > 0);
+  if (records.length === 0) warnings.push("empty input: no records to process");
+  let items = records.map((raw, index) => ({ index, raw }));
+  if (items.length > maxItems) {
+    const dropped = items.length - maxItems;
+    items = items.slice(0, maxItems);
+    warnings.push(`truncated ${dropped} record(s) to max_items=${maxItems}`);
+  }
+  if (strict && warnings.length > 0) {
+    return { error: { code: 3, message: "strict mode: " + warnings.join("; ") } };
+  }
+  return { result: { items, warnings, elapsed_ms: 0 } };
+}
+
+jsonBtn.onclick = () => {
+  jsonMode = !jsonMode;
+  jsonBtn.textContent = "JSON: " + (jsonMode ? "вкл" : "выкл");
+};
+
+document.getElementById("fill").onclick = () => {
+  document.getElementById("input").value = "alpha\nbeta\ngamma\n\ndelta";
+};
+
+document.getElementById("run").onclick = () => {
+  const text = document.getElementById("input").value;
+  const rawMax = Number(document.getElementById("maxItems").value || 1000);
+  const strict = document.getElementById("strict").checked;
+
+  if (!Number.isInteger(rawMax) || rawMax <= 0) {
+    out.textContent = JSON.stringify(
+      { status: "error", code: 2, message: "--max-items must be a positive integer" }, null, 2);
+    statusEl.className = "meta err";
+    statusEl.textContent = "ошибка 2: неверный --max-items";
+    return;
+  }
+
+  const started = performance.now();
+  const outcome = runText(text, rawMax, strict);
+  const elapsed = Math.round((performance.now() - started) * 1000) / 1000;
+
+  if (outcome.error) {
+    out.textContent = JSON.stringify({ status: "error", ...outcome.error }, null, 2);
+    statusEl.className = "meta err";
+    statusEl.textContent = `ошибка ${outcome.error.code}: ${outcome.error.message}`;
+    return;
+  }
+
+  const payload = { status: "ok", version: VERSION, result: outcome.result };
+  payload.result.elapsed_ms = elapsed;
+  out.textContent = jsonMode
+    ? JSON.stringify(payload, null, 2)
+    : (payload.result.items.map(i => i.raw).join("\n") || "(пусто)");
+
+  const warnings = payload.result.warnings.length;
+  statusEl.className = "meta " + (warnings ? "warn" : "ok");
+  statusEl.textContent = `ок: ${payload.result.items.length} записей, ` +
+    `предупреждений: ${warnings}, ${elapsed} мс`;
+};
+</script>
+</body>
+</html>
